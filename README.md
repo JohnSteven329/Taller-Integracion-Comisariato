@@ -103,6 +103,20 @@ dotnet run --no-launch-profile
 
 `appsettings.json` y `appsettings.example.json` contienen valores de ejemplo; `appsettings.Development.json` configura logging. La API emplea ADO.NET con Npgsql, sin Entity Framework, y operaciones asíncronas.
 
+#### Configuración del pool de conexiones (.NET)
+
+La cadena `DefaultConnection` aporta host, base y credenciales; la sección `NpgsqlPool` fija la política del pool y se aplica incluso cuando la cadena completa llega por la variable `ConnectionStrings__DefaultConnection`. Al arrancar, la API registra la configuración efectiva del pool y ejecuta `SELECT 1` como validación inicial.
+
+| Clave `NpgsqlPool` | Valor | Justificación |
+|---|---:|---|
+| `Pooling` | `true` | Reutiliza conexiones en lugar de abrir una por solicitud. |
+| `MinimumPoolSize` | `0` | No mantiene conexiones ociosas obligatorias; el pool crece según la demanda. |
+| `MaximumPoolSize` | `20` | Cubre la concurrencia esperada de la demostración y deja margen dentro de `max_connections=100` para la API Java y pgAdmin. |
+| `ConnectionTimeoutSeconds` | `10` | La base local responde en milisegundos; 10 s permite fallar rápido sin colgar la petición. |
+| `ConnectionIdleLifetimeSeconds` | `240` | Recicla conexiones ociosas antes del corte típico de 300 s de un servidor o proxy; PostgreSQL deja `idle_session_timeout` en 0 (desactivado) por defecto. |
+
+`Timeout` es el tiempo máximo para obtener una conexión y `Connection Idle Lifetime` es el equivalente Npgsql de `Connection Lifetime` de SQL Server. Npgsql no ofrece `connection-test-query`: descarta las conexiones rotas al obtenerlas, y la API añade `SELECT 1` al arrancar y en `/health`.
+
 ### Acceso local
 
 | Recurso | Java | .NET |

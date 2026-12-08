@@ -60,12 +60,31 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddProblemDetails();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+var baseConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Falta ConnectionStrings:DefaultConnection. Configure appsettings o la variable ConnectionStrings__DefaultConnection.");
 
-builder.Services.AddSingleton(_ => new NpgsqlDataSourceBuilder(connectionString).Build());
+// La cadena de conexión puede venir completa por variable de entorno.
+// La sección NpgsqlPool fija explícitamente la política del pool para que no
+// dependa de los valores por defecto de Npgsql ni de la cadena externa.
+var pool = builder.Configuration.GetSection("NpgsqlPool");
+var dataSourceSettings = new NpgsqlConnectionStringBuilder(baseConnectionString)
+{
+    Pooling = pool.GetValue("Pooling", true),
+    MinPoolSize = pool.GetValue("MinimumPoolSize", 0),
+    MaxPoolSize = pool.GetValue("MaximumPoolSize", 20),
+    Timeout = pool.GetValue("ConnectionTimeoutSeconds", 10),
+    ConnectionIdleLifetime = pool.GetValue("ConnectionIdleLifetimeSeconds", 240)
+};
+
+if (string.IsNullOrWhiteSpace(dataSourceSettings.ApplicationName))
+{
+    dataSourceSettings.ApplicationName = "Comisariato.Api";
+}
+
+builder.Services.AddSingleton(_ => new NpgsqlDataSourceBuilder(dataSourceSettings.ConnectionString).Build());
 builder.Services.AddSingleton<DatabaseHealthCheck>();
+builder.Services.AddHostedService<DatabaseConnectionValidator>();
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("postgresql");
 
