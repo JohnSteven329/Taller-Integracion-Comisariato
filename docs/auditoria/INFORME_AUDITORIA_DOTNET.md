@@ -56,7 +56,7 @@ La API ya era sólida en arquitectura, endpoints, transacciones, manejo de error
 
 ### 2.3. Evidencia
 
-Las salidas completas están en `docs/evidencias/auditoria-dotnet/` (`antes/` y `despues/`). Esa carpeta está excluida por `.gitignore`, por lo que **no se versiona**; se entrega junto con las capturas. El informe incluye los datos clave para que sea autosuficiente.
+Las salidas completas están en `docs/evidencias/auditoria-dotnet/` (`antes/`, `despues/` y `capturas/`). Esa carpeta está excluida por `.gitignore`, por lo que **no se versiona**; se entrega junto con el informe. Las capturas definitivas se generaron contra la API corregida: `capturas/yaak/` (cliente Yaak), `capturas/terminal/` (comandos, código, PostgreSQL y logs) y `capturas/browser/` (Swagger UI). Los identificadores de venta y los PID de PostgreSQL pueden variar entre reinicios de la API; lo relevante es el comportamiento mostrado.
 
 | Archivo | Contenido |
 |---|---|
@@ -72,6 +72,10 @@ Las salidas completas están en `docs/evidencias/auditoria-dotnet/` (`antes/` y 
 | `despues/05-transacciones-rollback-despues.txt` | Rollback, commit, 500 y logs posteriores |
 | `despues/06-logging-despues.txt` | Logs INFO de venta exitosa y ERROR de fallo |
 | `despues/07-codigo-estatico-despues.txt` | Evidencia estática de los siete bloques |
+| `capturas/yaak/` | 15 capturas del cliente Yaak con C1-C10 y G4 |
+| `capturas/terminal/` | 17 capturas de configuración, código, PostgreSQL, logs y pruebas |
+| `capturas/browser/` | Captura de Swagger UI con los 5 endpoints |
+| `docs/auditoria/yaak-auditoria-dotnet.json` | Exportación del workspace Yaak con 15 peticiones (reproducible) |
 
 > **Nota sobre `sys.dm_exec_connections`:** la guía usa SQL Server. En PostgreSQL el equivalente es `pg_stat_activity` (vistas `pg_stat_connections` no existen con ese nombre); la prueba se hizo con `pg_stat_activity`, filtrando por `application_name='Comisariato.Api'`.
 
@@ -92,7 +96,7 @@ Las salidas completas están en `docs/evidencias/auditoria-dotnet/` (`antes/` y 
 | A5 | Validación al obtener conexión (o equivalente) | 🟡 Parcial | ✅ Cumple | `DatabaseConnectionValidator` ejecuta `SELECT 1` al arrancar y `/health` lo repite. Log: `Validación inicial de conexión PostgreSQL correcta (SELECT 1 -> 1)`. Npgsql descarta conexiones rotas al obtenerlas; no existe `connection-test-query` en Npgsql. |
 | A6 | Conexiones cerradas con `using`/`await using` | ✅ Cumple | ✅ Cumple | `EmpleadoRepository`, `ProductoRepository`, `VentaRepository`, `VentaService` y `DatabaseHealthCheck` usan `await using` para conexión, comando, lector y transacción. |
 | A7 | Conexión no almacenada en campos de clase | ✅ Cumple | ✅ Cumple | Los repositorios guardan solo `NpgsqlDataSource` (singleton del pool). La `NpgsqlConnection` se abre y se libera dentro de cada método. |
-| A8 | Sin fugas de conexión | 🟡 Parcial | ✅ Cumple | 10 `GET /api/productos/stock-bajo`: **1 conexión idle, mismo PID 185, antes y después**. Evidencia `04-a8-conexiones-despues.txt`. |
+| A8 | Sin fugas de conexión | 🟡 Parcial | ✅ Cumple | 10 `GET /api/productos/stock-bajo`: **1 conexión idle, el mismo PID antes y después** (PID 491 en la captura; cambia al reiniciar la API). Evidencia `terminal/a8-conexiones.png`. |
 
 ### Bloque B — Arquitectura y dependencias
 
@@ -129,7 +133,7 @@ Todos los escenarios se ejecutaron contra la API real. La tabla muestra el códi
 |---|---|---|---|---|
 | D1 | Transacción en operaciones que modifican | ✅ Cumple | ✅ Cumple | `VentaService.ExecuteInTransactionAsync` abre `BeginTransactionAsync(IsolationLevel.ReadCommitted)`. |
 | D2 | Rollback ante excepción | ✅ Cumple | ✅ Cumple | Se creó un trigger temporal que hace fallar el último `INSERT` del SP. Resultado: **HTTP 500**, factura inexistente (`0` filas), contadores de ventas/detalle/movimientos y stock intactos. |
-| D3 | Commit en éxito | ✅ Cumple | ✅ Cumple | Venta 13 persistida con su detalle y movimiento `Salida`; al anular se agregó `Entrada` y el stock volvió de 37 a 40. |
+| D3 | Commit en éxito | ✅ Cumple | ✅ Cumple | Venta de prueba (id 18 en la captura) persistida con su detalle y movimiento `Salida`; al anular se agregó `Entrada` y el stock volvió de 35 a 38. |
 | D4 | Sin autocommit en operaciones que modifican | ✅ Cumple | ✅ Cumple | No se usa `AutoCommit`; cada operación de escritura pasa por `BeginTransactionAsync`, `CommitAsync` o `RollbackAsync`. |
 
 ### Bloque E — Manejo de errores y códigos HTTP
@@ -232,9 +236,9 @@ Validación inicial de conexión PostgreSQL correcta (SELECT 1 -> 1).
 
 **Corrección / verificación.** Se hicieron pruebas reproducibles:
 
-- **A8:** 10 `GET` seguidos; `pg_stat_activity` mostró **la misma conexión idle (PID 185)** antes y después. No creció el número de conexiones.
+- **A8:** 10 `GET` seguidos; `pg_stat_activity` mostró **la misma conexión idle (mismo PID; 491 en la captura)** antes y después. No creció el número de conexiones.
 - **D2:** se instaló un trigger temporal que hace fallar el último `INSERT` del procedimiento; la API devolvió 500, la factura no quedó en `ventas`, y los contadores de detalle/movimientos y el stock no cambiaron. Luego se retiró el trigger.
-- **D3:** venta 13 persistida con detalle y movimiento `Salida`; anulación con movimiento `Entrada` y reposición de stock de 37 a 40.
+- **D3:** venta de prueba (id 18 en la captura) persistida con detalle y movimiento `Salida`; anulación con movimiento `Entrada` y reposición de stock de 35 a 38.
 
 ### H3 (Menor, no puntuado) — Observaciones de endurecimiento
 
@@ -271,31 +275,41 @@ Primero, separar la configuración de credenciales de la configuración operativ
 
 ---
 
-## Anexo A — Checklist de capturas para la entrega
+## Anexo A — Índice de capturas (ya generadas)
 
-Las capturas se toman en Postman/Bruno y en el equipo de ejecución; se guardan fuera de Git (por ejemplo, en `docs/evidencias/auditoria-dotnet/capturas/`, que está ignorada). Nombres sugeridos:
+Las capturas están en `docs/evidencias/auditoria-dotnet/capturas/` (carpeta ignorada por Git). Se generaron contra la API corregida en `http://127.0.0.1:5080` usando Yaak y una terminal, con PostgreSQL aislado en el puerto 5433. La colección reproducible está en `docs/auditoria/yaak-auditoria-dotnet.json`.
 
-| Bloque | Captura | Qué debe verse |
+| Ítems | Archivo | Qué muestra |
 |---|---|---|
-| A | `A1-A4-appsettings-pool.png` | `NpgsqlPool` con `Pooling`, `MaximumPoolSize`, `ConnectionTimeoutSeconds` e `ConnectionIdleLifetimeSeconds` |
-| A | `A5-arranque-validacion.png` | Log `Pool PostgreSQL: ...` y `Validación inicial ... SELECT 1 -> 1` |
-| A | `A6-A7-codigo-using.png` | Repositorio con `await using var connection` y campo `NpgsqlDataSource` |
-| A | `A8-pg_stat_activity.png` | Misma conexión/PID antes y después de 10 requests |
-| B | `B1-dotnet-version.png` | `dotnet --version` → 8.0.x |
-| B | `B2-B4-csproj.png` | `Sdk.Web`, `net8.0`, Npgsql y ausencia de EF |
-| B | `B5-arbol-carpetas.png` | `Controllers/Services/Repositories/DTOs` |
-| B | `B6-dtos.png` | `VentaRequest` y `VentaResponse` |
-| B | `B7-gitignore-example.png` | `.gitignore`, `appsettings.example.json` y placeholders |
-| C | `C1-C10-postman.png` | 201, 400, 409, 422, 200/404/409, stock-bajo, empleado, movimientos y Swagger |
-| D | `D1-D4-codigo-transaccion.png` | `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync` |
-| D | `D2-rollback-pgadmin.png` | Factura fallida ausente y stock intacto |
-| D | `D3-commit-pgadmin.png` | Venta, detalle y movimientos persistidos |
-| E | `E1-E5-codigo-logs.png` | Middleware, mapeo, 500 controlado, Polly y logs ERROR |
-| F | `F1-F4-codigo-consultas.png` | Configuración sin contraseña, `.gitignore`, consultas con `@parámetro` y ausencia de `SELECT *` |
-| G | `G1-swagger.png` | Los 5 endpoints en Swagger |
-| G | `G2-G3-logs.png` | INFO de venta exitosa y ERROR de fallo |
-| G | `G4-health.png` | `GET /health` → 200 `Healthy` |
-| G | `G5-readme.png` | Secciones de arranque, credenciales y pool |
+| A1-A5 | `terminal/a1-a5-pool.png` | `NpgsqlPool` (`Pooling`, `MaximumPoolSize`, `ConnectionTimeoutSeconds`, `ConnectionIdleLifetimeSeconds`) y log de arranque con los valores efectivos + `SELECT 1` |
+| A6-A7 | `terminal/a6-a7-conexiones.png` | `await using` en lectura/escritura y campo `NpgsqlDataSource` (no una conexión) |
+| A8 | `terminal/a8-conexiones.png` | Calentamiento, 1 conexión idle (PID 491), 10 requests y la misma conexión/PID después |
+| B1-B4 | `terminal/b1-b4-arquitectura.png` | `dotnet --version` 8.0.428, `Sdk.Web`, `net8.0`, Npgsql, Polly, Swashbuckle y ausencia de EF |
+| B5 | `terminal/b5-capas.png` | Árbol `Controllers/Services/Repositories/DTOs/Infrastructure` |
+| B6, C9 | `terminal/b6-c9-dtos.png` | `VentaRequest` y `VentaResponse`; el request no tiene campo `Total` |
+| B7, F1, F2 | `terminal/b7-f1-f2-credenciales.png` | `.gitignore`, `appsettings.example.json`, placeholders y ausencia de contraseñas reales en el historial |
+| C1 | `yaak/c1-venta-201.png` | `POST /api/ventas` → 201 con body de la venta |
+| C2 | `yaak/c2-venta-400.png` | Request sin `cantidad` → 400 con `ProblemDetails` |
+| C3 | `yaak/c3-factura-409.png` | Factura duplicada → 409 |
+| C4 | `yaak/c4-stock-422.png` | Stock insuficiente → 422 |
+| C5 | `yaak/c5-anular-200.png`, `yaak/c5-anular-404.png`, `yaak/c5-anular-409.png` | Anulación 200, inexistente 404 y ya anulada 409 |
+| C6 | `yaak/c6-stock-bajo-200.png`, `yaak/c6c-stock-bajo-datos-200.png` | `GET /api/productos/stock-bajo` → 200 (lista vacía y con producto bajo el mínimo) |
+| C6 (setup) | `yaak/c6b-venta-80-201.png` | Venta de 80 unidades que deja el producto bajo el mínimo |
+| C7 | `yaak/c7-empleado-200.png`, `yaak/c7-empleado-404.png` | Ventas de empleado 200 y empleado inexistente 404 |
+| C8 | `yaak/c8-movimientos-200.png` | `GET /api/productos/1/movimientos` → 200 con historial |
+| C10, G1 | `terminal/c10-swagger-paths.png`, `browser/g1-swagger-ui.png`, `yaak/c10-swagger-json-200.png` | Las 5 rutas en el JSON y la UI de Swagger |
+| D1, D4 | `terminal/d1-d4-transaccion.png` | `BeginTransactionAsync`, `CommitAsync`, `RollbackAsync` y ausencia de autocommit |
+| D2, E3 | `terminal/d2-e3-rollback.png` | Trigger que fuerza el fallo, 500 controlado, factura ausente y stock/contadores intactos |
+| D3 | `terminal/d3-commit.png` | Venta persistida con detalle y movimiento `Salida`; anulación con `Entrada` y reposición |
+| E1, E2 | `terminal/e1-e2-errores.png` | Middleware global y mapeo de excepciones a 400/404/409/422/500 |
+| E4 | `terminal/e4-polly.png` | Política Polly con 1 reintento y 1 s; salida xUnit 5/5 |
+| E5, G3 | `terminal/e5-g3-logging-error.png` | Log ERROR del 500 con stack, SQLSTATE `P0001` y contexto |
+| F3, F4 | `terminal/f3-f4-consultas.png` | Consultas con `NpgsqlParameter`/`Parameters.Add` y ausencia de `SELECT *` |
+| G2 | `terminal/g2-logging-info.png` | Logs INFO de venta registrada y anulada |
+| G4 | `yaak/g4-health-200.png` | `GET /health` → 200 `Healthy` con check de PostgreSQL |
+| G5 | `terminal/g5-readme.png` | Secciones del README: arranque, credenciales, endpoints y pool |
+
+> Los nombres de archivo son los reales; no hay que renombrarlos. Las capturas de Yaak muestran además la lista completa de peticiones con los códigos 200/201/400/404/409/422.
 
 ## Anexo B — Reproducción rápida
 
@@ -327,4 +341,4 @@ podman run --rm -v "$PWD":/src:Z -w /src mcr.microsoft.com/dotnet/sdk:8.0 \
 
 ## Anexo C — Conclusión operativa
 
-La API .NET queda con el bloque A corregido y con evidencia reproducible de los siete bloques. El cambio es acotado (pool + validación + documentación), no altera contratos ni endpoints, y conserva las 5 pruebas xUnit en verde. Las capturas de Postman y pgAdmin son el único paso pendiente por parte del integrante; el resto del informe se apoya en las salidas de terminal adjuntas.
+La API .NET queda con el bloque A corregido y con evidencia reproducible de los siete bloques. El cambio es acotado (pool + validación + documentación), no altera contratos ni endpoints y conserva las 5 pruebas xUnit en verde. Las **33 capturas** están en `docs/evidencias/auditoria-dotnet/capturas/` y la colección reproducible en `docs/auditoria/yaak-auditoria-dotnet.json`; no se versionan, se adjuntan con el informe.

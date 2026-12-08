@@ -1,0 +1,810 @@
+{
+  "yaakVersion": "0.1.0",
+  "yaakSchema": 4,
+  "timestamp": "2026-12-08T18:55:58.705718458",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_hgqaRrgncT",
+        "createdAt": "2026-12-08T18:03:47.218859575",
+        "updatedAt": "2026-12-08T18:03:47.218860011",
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Auditoría .NET Comisariato",
+        "encryptionKeyChallenge": null,
+        "settingValidateCertificates": true,
+        "settingFollowRedirects": true,
+        "settingRequestTimeout": 0,
+        "settingRequestMessageSize": 67108864,
+        "settingDnsOverrides": [],
+        "settingSendCookies": true,
+        "settingStoreCookies": true,
+        "settingHttpVersion": "auto"
+      }
+    ],
+    "environments": [],
+    "folders": [
+      {
+        "model": "folder",
+        "id": "fl_dntHNdgiyC",
+        "createdAt": "2026-12-08T18:06:57.917883431",
+        "updatedAt": "2026-12-08T18:06:57.917883937",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "G - Observabilidad",
+        "sortPriority": 0.0,
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingRequestMessageSize": {
+          "enabled": false,
+          "value": 67108864
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "folder",
+        "id": "fl_xjkZu2NGZZ",
+        "createdAt": "2026-12-08T18:03:47.324918735",
+        "updatedAt": "2026-12-08T18:03:47.324919385",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "C - Endpoints",
+        "sortPriority": 0.0,
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingRequestMessageSize": {
+          "enabled": false,
+          "value": 67108864
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      }
+    ],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_KNqJgqbJD3",
+        "createdAt": "2026-12-08T18:06:58.762619937",
+        "updatedAt": "2026-12-08T18:06:58.762620244",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_dntHNdgiyC",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C10 - Swagger JSON (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/swagger/v1/swagger.json",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_aK6a6hqskD",
+        "createdAt": "2026-12-08T18:06:58.701885851",
+        "updatedAt": "2026-12-08T18:06:58.701886157",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_dntHNdgiyC",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "G4 - Health check (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/health",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_Viwa9bksPi",
+        "createdAt": "2026-12-08T18:06:58.642667294",
+        "updatedAt": "2026-12-08T18:06:58.642667619",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C8 - Movimientos de producto (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/productos/1/movimientos",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_B57rPCs2ND",
+        "createdAt": "2026-12-08T18:06:58.582154896",
+        "updatedAt": "2026-12-08T18:06:58.582155227",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C7 - Empleado inexistente (404)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/empleados/999999/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_gMtQ3UvCPt",
+        "createdAt": "2026-12-08T18:06:58.522648573",
+        "updatedAt": "2026-12-08T18:06:58.522648855",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C7 - Ventas de empleado (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/empleados/1/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_hyFvGhcmkG",
+        "createdAt": "2026-12-08T18:06:58.462411313",
+        "updatedAt": "2026-12-08T18:06:58.462411629",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C6c - Stock bajo con datos (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/productos/stock-bajo",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_dqdZzKkZ7w",
+        "createdAt": "2026-12-08T18:06:58.402709801",
+        "updatedAt": "2026-12-08T18:06:58.402710141",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\"numeroFactura\":\"AUD-YAAK-BAJO\",\"clienteId\":1,\"empleadoId\":1,\"formaPago\":\"Efectivo\",\"productoId\":1,\"cantidad\":80}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": null
+          }
+        ],
+        "method": "POST",
+        "name": "C6b - Venta 80 unidades (201)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_sJHuvnCqhF",
+        "createdAt": "2026-12-08T18:06:58.340769996",
+        "updatedAt": "2026-12-08T18:06:58.340770465",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "C6 - Stock bajo inicial (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/productos/stock-bajo",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_VoXeVDgvcb",
+        "createdAt": "2026-12-08T18:06:58.277055136",
+        "updatedAt": "2026-12-08T18:06:58.277055476",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "POST",
+        "name": "C5 - Anular ya anulada (409)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas/2/anular",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_772B3TbHhj",
+        "createdAt": "2026-12-08T18:06:58.214895427",
+        "updatedAt": "2026-12-08T18:06:58.214895692",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "POST",
+        "name": "C5 - Anular inexistente (404)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas/999999/anular",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_qwc6aCmLST",
+        "createdAt": "2026-12-08T18:06:58.155142975",
+        "updatedAt": "2026-12-08T18:06:58.155143309",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "POST",
+        "name": "C5 - Anular venta (200)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas/1/anular",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_zsunXW5GeC",
+        "createdAt": "2026-12-08T18:06:58.096358529",
+        "updatedAt": "2026-12-08T18:06:58.096358918",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\"numeroFactura\":\"AUD-YAAK-C4\",\"clienteId\":1,\"empleadoId\":1,\"formaPago\":\"Efectivo\",\"productoId\":2,\"cantidad\":99999}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": null
+          }
+        ],
+        "method": "POST",
+        "name": "C4 - Stock insuficiente (422)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_dLpGobNHMY",
+        "createdAt": "2026-12-08T18:06:58.029626165",
+        "updatedAt": "2026-12-08T18:06:58.029626580",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\"numeroFactura\":\"AUD-YAAK-C1\",\"clienteId\":1,\"empleadoId\":1,\"formaPago\":\"Efectivo\",\"productoId\":2,\"cantidad\":1}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": null
+          }
+        ],
+        "method": "POST",
+        "name": "C3 - Factura duplicada (409)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_Dw4gggyQip",
+        "createdAt": "2026-12-08T18:06:57.972291883",
+        "updatedAt": "2026-12-08T18:06:57.972292295",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\"numeroFactura\":\"AUD-YAAK-C2\",\"clienteId\":1,\"empleadoId\":1,\"formaPago\":\"Efectivo\",\"productoId\":2}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": null
+          }
+        ],
+        "method": "POST",
+        "name": "C2 - Venta sin cantidad (400)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      },
+      {
+        "model": "http_request",
+        "id": "rq_vAgqFRJS7B",
+        "createdAt": "2026-12-08T18:03:47.379110815",
+        "updatedAt": "2026-12-08T18:03:47.379111327",
+        "workspaceId": "wk_hgqaRrgncT",
+        "folderId": "fl_xjkZu2NGZZ",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\"numeroFactura\":\"AUD-YAAK-C1\",\"clienteId\":1,\"empleadoId\":1,\"formaPago\":\"Efectivo\",\"productoId\":2,\"cantidad\":2}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": null
+          }
+        ],
+        "method": "POST",
+        "name": "C1 - Venta exitosa (201)",
+        "sortPriority": 0.0,
+        "url": "http://127.0.0.1:5080/api/ventas",
+        "urlParameters": [],
+        "settingSendCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingStoreCookies": {
+          "enabled": false,
+          "value": true
+        },
+        "settingValidateCertificates": {
+          "enabled": false,
+          "value": true
+        },
+        "settingFollowRedirects": {
+          "enabled": false,
+          "value": true
+        },
+        "settingRequestTimeout": {
+          "enabled": false,
+          "value": 0
+        },
+        "settingHttpVersion": {
+          "enabled": false,
+          "value": "auto"
+        }
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}
