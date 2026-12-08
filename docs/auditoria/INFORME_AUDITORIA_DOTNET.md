@@ -73,7 +73,7 @@ Las salidas completas están en `docs/evidencias/auditoria-dotnet/` (`antes/`, `
 | `despues/06-logging-despues.txt` | Logs INFO de venta exitosa y ERROR de fallo |
 | `despues/07-codigo-estatico-despues.txt` | Evidencia estática de los siete bloques |
 | `capturas/yaak/` | 15 capturas del cliente Yaak con C1-C10 y G4 |
-| `capturas/terminal/` | 17 capturas de configuración, código, PostgreSQL, logs y pruebas |
+| `capturas/terminal/` | 18 capturas de configuración, código, PostgreSQL, logs y pruebas |
 | `capturas/browser/` | Captura de Swagger UI con los 5 endpoints |
 | `docs/auditoria/yaak-auditoria-dotnet.json` | Exportación del workspace Yaak con 15 peticiones (reproducible) |
 
@@ -143,7 +143,7 @@ Todos los escenarios se ejecutaron contra la API real. La tabla muestra el códi
 | E1 | Manejador global | ✅ Cumple | ✅ Cumple | `GlobalExceptionMiddleware` registrado con `app.UseMiddleware<...>()`. |
 | E2 | Excepciones custom mapeadas | ✅ Cumple | ✅ Cumple | `ApiExceptions` + `SqlErrorMapper`: 400, 404, 409, 422, 500 y deadlock. |
 | E3 | 500 con mensaje controlado | ✅ Cumple | ✅ Cumple | Body del 500 provocado: `title`, `status`, `detail` genérico y `traceId`; **sin stacktrace**. |
-| E4 | Deadlock reintentado una vez | ✅ Cumple | ✅ Cumple | `PollyPolicies.CreateDeadlockPolicy`: 1 reintento, espera 1 s, SQLSTATE `40P01`/`40001`; 4 pruebas de la política en xUnit. No se reprodujo un deadlock real en esta ejecución; la política se validó con pruebas automatizadas. |
+| E4 | Deadlock reintentado una vez | ✅ Cumple | ✅ Cumple | `PollyPolicies.CreateDeadlockPolicy`: 1 reintento, espera 1 s, SQLSTATE `40P01`/`40001`; 4 pruebas xUnit. **Deadlock real reproducido** en la base aislada: PostgreSQL abortó la transacción de la API, Polly registró el reintento y la venta terminó en 201. Evidencia: `terminal/e4-deadlock-real.png` y `terminal/e4-polly.png`. |
 | E5 | Errores logueados en ERROR | ✅ Cumple | ✅ Cumple | Logs `fail:`/`Error HTTP 500`, `SqlState: P0001` y contexto de la operación. |
 
 ### Bloque F — Seguridad y configuración
@@ -230,15 +230,16 @@ Pool PostgreSQL: Pooling=True MinPool=0 MaxPool=20 ConnectionTimeout=10s IdleLif
 Validación inicial de conexión PostgreSQL correcta (SELECT 1 -> 1).
 ```
 
-### H2 (Medio) — Faltaba evidencia de ejecución para A8, D2 y D3
+### H2 (Medio) — Faltaba evidencia de ejecución para A8, D2, D3 y E4
 
-**Problema.** El código usaba `await using` y transacciones, pero la entrega anterior no demostraba con la base real que no había fugas ni que el rollback dejaba la base consistente.
+**Problema.** El código usaba `await using` y transacciones, pero la entrega anterior no demostraba con la base real que no había fugas, que el rollback dejaba la base consistente ni que un deadlock real era reintentado por Polly.
 
 **Corrección / verificación.** Se hicieron pruebas reproducibles:
 
 - **A8:** 10 `GET` seguidos; `pg_stat_activity` mostró **la misma conexión idle (mismo PID; 491 en la captura)** antes y después. No creció el número de conexiones.
 - **D2:** se instaló un trigger temporal que hace fallar el último `INSERT` del procedimiento; la API devolvió 500, la factura no quedó en `ventas`, y los contadores de detalle/movimientos y el stock no cambiaron. Luego se retiró el trigger.
 - **D3:** venta de prueba (id 18 en la captura) persistida con detalle y movimiento `Salida`; anulación con movimiento `Entrada` y reposición de stock de 35 a 38.
+- **E4:** se indujo un **deadlock real** con dos transacciones sobre PostgreSQL y un trigger temporal. PostgreSQL abortó la transacción de la API (SQLSTATE `40P01`), Polly registró `Deadlock detectado. Reintento 1 en 1000 ms.` y la venta terminó en **HTTP 201** (id 25 en la captura). Evidencia: `terminal/e4-deadlock-real.png`.
 
 ### H3 (Menor, no puntuado) — Observaciones de endurecimiento
 
@@ -302,7 +303,7 @@ Las capturas están en `docs/evidencias/auditoria-dotnet/capturas/` (carpeta ign
 | D2, E3 | `terminal/d2-e3-rollback.png` | Trigger que fuerza el fallo, 500 controlado, factura ausente y stock/contadores intactos |
 | D3 | `terminal/d3-commit.png` | Venta persistida con detalle y movimiento `Salida`; anulación con `Entrada` y reposición |
 | E1, E2 | `terminal/e1-e2-errores.png` | Middleware global y mapeo de excepciones a 400/404/409/422/500 |
-| E4 | `terminal/e4-polly.png` | Política Polly con 1 reintento y 1 s; salida xUnit 5/5 |
+| E4 | `terminal/e4-polly.png`, `terminal/e4-deadlock-real.png` | Política Polly con 1 reintento y 1 s; salida xUnit 5/5; deadlock real 40P01 con reintento y 201 |
 | E5, G3 | `terminal/e5-g3-logging-error.png` | Log ERROR del 500 con stack, SQLSTATE `P0001` y contexto |
 | F3, F4 | `terminal/f3-f4-consultas.png` | Consultas con `NpgsqlParameter`/`Parameters.Add` y ausencia de `SELECT *` |
 | G2 | `terminal/g2-logging-info.png` | Logs INFO de venta registrada y anulada |
@@ -341,4 +342,4 @@ podman run --rm -v "$PWD":/src:Z -w /src mcr.microsoft.com/dotnet/sdk:8.0 \
 
 ## Anexo C — Conclusión operativa
 
-La API .NET queda con el bloque A corregido y con evidencia reproducible de los siete bloques. El cambio es acotado (pool + validación + documentación), no altera contratos ni endpoints y conserva las 5 pruebas xUnit en verde. Las **33 capturas** están en `docs/evidencias/auditoria-dotnet/capturas/` y la colección reproducible en `docs/auditoria/yaak-auditoria-dotnet.json`; no se versionan, se adjuntan con el informe.
+La API .NET queda con el bloque A corregido y con evidencia reproducible de los siete bloques. El cambio es acotado (pool + validación + documentación), no altera contratos ni endpoints y conserva las 5 pruebas xUnit en verde. Las **34 capturas** están en `docs/evidencias/auditoria-dotnet/capturas/` y la colección reproducible en `docs/auditoria/yaak-auditoria-dotnet.json`; no se versionan, se adjuntan con el informe.
