@@ -103,6 +103,27 @@ dotnet run --no-launch-profile
 
 `appsettings.json` y `appsettings.example.json` contienen valores de ejemplo; `appsettings.Development.json` configura logging. La API emplea ADO.NET con Npgsql, sin Entity Framework, y operaciones asíncronas.
 
+#### Configuración del pool de conexiones (.NET)
+
+La cadena `DefaultConnection` aporta host, base y credenciales; la sección `NpgsqlPool` fija la política del pool y se aplica incluso cuando la cadena completa llega por la variable `ConnectionStrings__DefaultConnection`. Al arrancar, la API registra la configuración efectiva del pool y ejecuta `SELECT 1` como validación inicial.
+
+| Clave `NpgsqlPool` | Valor | Justificación |
+|---|---:|---|
+| `Pooling` | `true` | Reutiliza conexiones en lugar de abrir una por solicitud. |
+| `MinimumPoolSize` | `0` | No mantiene conexiones ociosas obligatorias; el pool crece según la demanda. |
+| `MaximumPoolSize` | `20` | Cubre la concurrencia esperada de la demostración y deja margen dentro de `max_connections=100` para la API Java y pgAdmin. |
+| `ConnectionTimeoutSeconds` | `10` | La base local responde en milisegundos; 10 s permite fallar rápido sin colgar la petición. |
+| `ConnectionIdleLifetimeSeconds` | `240` | Tiempo máximo que una conexión puede permanecer ociosa en el pool antes de cerrarse. PostgreSQL trae `idle_session_timeout=0` (desactivado), así que no hay corte del servidor; 240 s mantiene el pool limpio y deja 60 s de margen si se activa un corte de 300 s. |
+
+En Npgsql, `Connection Lifetime` y `Connection Idle Lifetime` son parámetros distintos:
+
+- `Connection Lifetime` (por defecto `0`, sin límite) es la edad máxima de una conexión: al devolverla al pool, si superó ese tiempo, se cierra.
+- `Connection Idle Lifetime` (por defecto `300` s) es el tiempo máximo que una conexión puede permanecer ociosa **en el pool** antes de cerrarse.
+
+El requisito A4 (`Connection Lifetime` menor que el timeout de inactividad del servidor) está formulado para SQL Server. PostgreSQL trae `idle_session_timeout=0`, es decir, **desactivado**: el servidor no cierra sesiones inactivas, por lo que no existe un corte del servidor con el que comparar y la comparación literal no aplica. La aplicación cubre el objetivo del requisito con `Connection Idle Lifetime=240`, que recicla conexiones ociosas y quedaría 60 s por debajo de un eventual `idle_session_timeout=300`.
+
+`Timeout` es el tiempo máximo para obtener una conexión del pool. Npgsql no ofrece `connection-test-query`: descarta las conexiones rotas al obtenerlas, y la API añade `SELECT 1` al arrancar y en `/health`.
+
 ### Acceso local
 
 | Recurso | Java | .NET |
